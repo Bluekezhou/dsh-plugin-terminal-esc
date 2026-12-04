@@ -1,0 +1,3 @@
+- insert:
+    - id: terminal-esc
+      name: dsh-plugin-terminal-esc

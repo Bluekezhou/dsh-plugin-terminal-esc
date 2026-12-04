@@ -1,0 +1,27 @@
+{
+  "name": "dsh-plugin-terminal-esc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Add an Esc button to the DSH sidebar terminal and deliver Esc / Ctrl+[ swallowed by input methods.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-terminal",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
