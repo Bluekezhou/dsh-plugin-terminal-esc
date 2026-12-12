@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH 终端 Esc 修复",
+    "title": "终端 Esc 修复",
     "description": "在右侧终端右上角加一个 Esc 按钮；中文输入法吞掉 Esc 或 Ctrl+[ 时，自动补发 Esc，让 vim 等程序可以正常退出插入模式。"
   }
 }

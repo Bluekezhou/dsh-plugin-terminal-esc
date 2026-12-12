@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH terminal Esc fix",
+    "title": "Terminal Esc fix",
     "description": "Adds an Esc button to the sidebar terminal and re-sends Esc or Ctrl+[ when an input method swallows it, so vim and similar programs can leave insert mode."
   }
 }
