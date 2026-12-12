@@ -74,20 +74,46 @@ window.__ModuleLoader__.load({ id: 'dsh-plugin-terminal-esc', factory() {
         section.append(button)
         buttons.add(button)
       }
-      let frame = 0
-      const scan = () => {
-        frame = 0
-        for (const button of buttons) if (!button.isConnected) buttons.delete(button)
-        for (const section of document.querySelectorAll(SECTION)) attach(section)
+      const dirty = new Set()
+      let frame = null
+      const flush = () => {
+        frame = null
+        for (const section of dirty) if (section.isConnected) attach(section)
+        dirty.clear()
       }
-      const schedule = () => { if (frame === 0) frame = requestAnimationFrame(scan) }
-      const observer = new MutationObserver(schedule)
+      const observer = new MutationObserver(records => {
+        let removed = false
+        for (const { target, addedNodes, removedNodes } of records) {
+          // Text streaming in chat and xterm row redraws don't change the input.
+          for (const node of addedNodes) {
+            if (node.nodeType !== 1) continue
+            if (node.matches(SECTION)) dirty.add(node)
+            if (node.childElementCount) for (const section of node.querySelectorAll(SECTION)) dirty.add(section)
+            if (node.matches('textarea') || node.childElementCount) {
+              const section = node.closest(SECTION)
+              if (section && (node.matches('textarea') || node.querySelector('textarea'))) dirty.add(section)
+            }
+          }
+          for (const node of removedNodes) {
+            if (node.nodeType !== 1) continue
+            removed = true
+            const section = target.closest(SECTION)
+            if (section && (buttons.has(node) || node.matches('textarea') || node.querySelector('textarea'))) dirty.add(section)
+          }
+        }
+        if (removed) for (const button of buttons) if (!button.isConnected) {
+          buttons.delete(button)
+          button.remove() // A detached subtree may later be mounted again.
+        }
+        if (dirty.size && frame === null) frame = requestAnimationFrame(flush)
+      })
       observer.observe(document.body, { childList: true, subtree: true })
       const unsubscribe = ctx.locale.subscribe(() => { for (const button of buttons) label(button) })
-      scan()
+      for (const section of document.querySelectorAll(SECTION)) attach(section)
       return () => {
         observer.disconnect()
-        if (frame !== 0) cancelAnimationFrame(frame)
+        if (frame !== null) cancelAnimationFrame(frame)
+        dirty.clear()
         unsubscribe()
         for (const button of buttons) button.remove()
         buttons.clear()
