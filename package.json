@@ -2,6 +2,7 @@
   "name": "dsh-plugin-terminal-esc",
   "version": "0.1.0",
   "private": true,
+  "engines": { "dsh": "0.3.0-rc.1" },
   "type": "module",
   "description": "Add an Esc button to the DSH sidebar terminal and deliver Esc / Ctrl+[ swallowed by input methods.",
   "exports": {
